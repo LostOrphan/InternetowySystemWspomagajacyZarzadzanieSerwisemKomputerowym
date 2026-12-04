@@ -226,6 +226,10 @@ class TicketView(viewsets.ModelViewSet):
             raise PermissionDenied('Tylko przypisany pracownik może modyfikować to zgłoszenie.')
         comment = serializer.validated_data.pop('comment','')
         serializer.save(user=self.request.user, comment=comment)
+    def perform_destroy(self, instance):
+        if self.request.user.role != 'OWNER':
+            raise PermissionDenied('Tylko administrator może usuwać zgłoszenia.')
+        instance.delete()
 
     @action(detail=True,methods=['post'],url_path='change-status')
     @transaction.atomic
